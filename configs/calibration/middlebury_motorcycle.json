@@ -1,0 +1,16 @@
+{
+  "f_px": 3979.911,
+  "cx_px": 1244.772,
+  "cy_px": 1019.507,
+  "doffs_px": 124.343,
+  "baseline_m": 0.193001,
+  "width": 2964,
+  "height": 2000,
+  "ndisp": 270,
+  "vmin": 23.0,
+  "vmax": 245.0,
+  "dyavg": 0.0,
+  "dymax": 0.0,
+  "dataset": "middlebury",
+  "scene": "Motorcycle"
+}

@@ -1,0 +1,16 @@
+{
+  "f_px": 4161.221,
+  "cx_px": 1445.577,
+  "cy_px": 984.686,
+  "doffs_px": 209.059,
+  "baseline_m": 0.17625200000000002,
+  "width": 2880,
+  "height": 1988,
+  "ndisp": 280,
+  "vmin": 25.0,
+  "vmax": 248.0,
+  "dyavg": 0.0,
+  "dymax": 0.0,
+  "dataset": "middlebury",
+  "scene": "Adirondack"
+}

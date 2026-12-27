@@ -1,0 +1,16 @@
+{
+  "f_px": 2945.377,
+  "cx_px": 1284.862,
+  "cy_px": 954.52,
+  "doffs_px": 170.681,
+  "baseline_m": 0.178232,
+  "width": 2864,
+  "height": 1924,
+  "ndisp": 260,
+  "vmin": 32.0,
+  "vmax": 224.0,
+  "dyavg": 0.0,
+  "dymax": 0.0,
+  "dataset": "middlebury",
+  "scene": "Recycle"
+}

@@ -1,0 +1,16 @@
+{
+  "f_px": 4029.299,
+  "cx_px": 1213.198,
+  "cy_px": 975.964,
+  "doffs_px": 270.821,
+  "baseline_m": 0.342789,
+  "width": 2800,
+  "height": 1908,
+  "ndisp": 330,
+  "vmin": 29.0,
+  "vmax": 300.0,
+  "dyavg": 0.0,
+  "dymax": 0.0,
+  "dataset": "middlebury",
+  "scene": "Playroom"
+}

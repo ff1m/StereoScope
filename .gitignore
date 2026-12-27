@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Data & outputs (large, regenerated)
+data/
+outputs/
+models/*.pt
+
+# Secrets
+.env
+
+# OS / editors
+.DS_Store
+~$*
+.~lock.*
+
+# Keep placeholders
+!data/.gitkeep
+!outputs/.gitkeep

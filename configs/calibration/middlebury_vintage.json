@@ -1,0 +1,16 @@
+{
+  "f_px": 3989.963,
+  "cx_px": 1039.414,
+  "cy_px": 956.875,
+  "doffs_px": 155.41,
+  "baseline_m": 0.195187,
+  "width": 2912,
+  "height": 1924,
+  "ndisp": 740,
+  "vmin": 35.0,
+  "vmax": 705.0,
+  "dyavg": 0.0,
+  "dymax": 0.0,
+  "dataset": "middlebury",
+  "scene": "Vintage"
+}

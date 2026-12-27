@@ -1,0 +1,18 @@
+services:
+  stereoscope:
+    build: .
+    image: stereoscope:latest
+    ports:
+      - "8000:8000"
+    environment:
+      STEREOSCOPE_OUTPUT_DIR: /app/outputs
+      STEREOSCOPE_JOB_TTL_SECONDS: "3600"
+      STEREOSCOPE_MAX_FILE_MB: "15"
+      STEREOSCOPE_MAX_MPIX: "12"
+      # STEREOSCOPE_API_KEY: change-me   # uncomment to protect /api/v1
+    volumes:
+      - stereoscope_outputs:/app/outputs
+    restart: unless-stopped
+
+volumes:
+  stereoscope_outputs:

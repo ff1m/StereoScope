@@ -1,0 +1,18 @@
+{
+  "engine": "bm",
+  "status": "baseline",
+  "version": "0.1.0",
+  "params": {
+    "minDisparity": 0,
+    "numDisparities": "auto",
+    "blockSize": 15,
+    "preFilterType": 1,
+    "preFilterSize": 9,
+    "preFilterCap": 31,
+    "textureThreshold": 10,
+    "uniquenessRatio": 15,
+    "speckleWindowSize": 100,
+    "speckleRange": 4,
+    "disp12MaxDiff": 1
+  }
+}

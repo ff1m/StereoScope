@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}StereoScope{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/vendor/htmx.min.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-mark">◈</span> StereoScope</a>
+    <span class="tagline">Stereo depth &amp; 3D vision &middot; CPU only</span>
+    <nav class="topnav">
+      <a href="/docs" target="_blank" rel="noopener">API docs</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div id="global-spinner" class="htmx-indicator spinner-overlay" aria-live="polite">
+    <div class="spinner-card">
+      <div class="spinner"></div>
+      <span>Analysing stereo pair on CPU&hellip;</span>
+    </div>
+  </div>
+
+  <div id="lightbox" class="lightbox" hidden>
+    <img id="lightbox-img" alt="Enlarged view">
+    <button id="lightbox-close" type="button" aria-label="Close">&times;</button>
+  </div>
+
+  <footer class="footer">
+    StereoScope &mdash; calibration &rarr; rectification &rarr; StereoSGBM &rarr; triangulation &rarr; point cloud &rarr; object distances
+  </footer>
+</body>
+</html>

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">Stereo vision &middot; depth &amp; 3D distances</p>
+    <h1>Turn a stereo pair into <span class="accent">metres</span>.</h1>
+    <p class="hero-sub">
+      Pick a calibrated dataset sample or drop your own left / right images. StereoScope
+      rectifies the pair, computes a disparity map with Semi-Global Block Matching,
+      converts it to a metric depth map with <code>Z = f&middot;B / (d + doffs)</code>,
+      builds a 3D point cloud, and measures the distance of recognised objects &mdash;
+      entirely on a laptop CPU.
+    </p>
+  </div>
+</section>
+
+<div class="grid-main">
+  <section class="panel">
+    <h2>1 &middot; Choose a sample pair</h2>
+    <div class="sample-grid">
+      {% for s in samples %}
+      <article class="sample-card">
+        <img src="/sample-files/{{ s.thumbnail }}" alt="{{ s.title }}" loading="lazy">
+        <div class="sample-body">
+          <h3>{{ s.title }}</h3>
+          <p class="muted">{{ s.description }}</p>
+          <button type="button" class="btn btn-accent"
+                  hx-post="/web/analyze/sample/{{ s.id }}"
+                  hx-vals='{"engine": "sgbm", "detect_objects": true}'
+                  hx-target="#results" hx-swap="innerHTML"
+                  hx-indicator="#global-spinner">
+            Analyse sample
+          </button>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2 &middot; Or upload your own stereo pair</h2>
+    <form id="upload-form" class="upload-form"
+          hx-post="/web/analyze" hx-target="#results" hx-swap="innerHTML"
+          hx-encoding="multipart/form-data" hx-indicator="#global-spinner">
+      <div class="drop-grid">
+        <label class="dropzone" data-for="left-input">
+          <span class="dz-title">Left image *</span>
+          <span class="dz-name" id="left-name">Drop a PNG / JPEG here or click</span>
+          <input id="left-input" type="file" name="left" accept="image/png,image/jpeg,image/bmp" required>
+        </label>
+        <label class="dropzone" data-for="right-input">
+          <span class="dz-title">Right image *</span>
+          <span class="dz-name" id="right-name">Drop a PNG / JPEG here or click</span>
+          <input id="right-input" type="file" name="right" accept="image/png,image/jpeg,image/bmp" required>
+        </label>
+      </div>
+      <label class="calib-label">
+        <span>Calibration file (optional, Middlebury <code>calib.txt</code> or KITTI <code>calib_cam_to_cam</code>)</span>
+        <input id="calib-input" type="file" name="calib" accept=".txt,.json,text/plain">
+        <span class="dz-name" id="calib-name">No calibration &rarr; relative depth only</span>
+      </label>
+
+      <div class="options-row">
+        <label>Engine
+          <select name="engine">
+            <option value="sgbm" selected>StereoSGBM (tuned)</option>
+            <option value="bm">StereoBM (baseline)</option>
+          </select>
+        </label>
+        <label>Resolution scale
+          <select name="scale">
+            <option value="auto" selected>Auto (dataset default)</option>
+            <option value="1">100 %</option>
+            <option value="0.5">50 %</option>
+            <option value="0.25">25 %</option>
+          </select>
+        </label>
+        <label class="checkbox"><input type="checkbox" name="detect_objects" checked> Detect objects (YOLO)</label>
+      </div>
+      <button type="submit" class="btn btn-accent btn-wide">Analyse my pair</button>
+      <p class="hint">No calibration? The disparity map is still computed, but depths are
+        <strong>relative</strong> (arbitrary units), not metres.</p>
+    </form>
+  </section>
+</div>
+
+<section id="results" class="results"></section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{
+  "f_px": 7315.238,
+  "cx_px": 997.555,
+  "cy_px": 980.754,
+  "doffs_px": 809.195,
+  "baseline_m": 0.380135,
+  "width": 2632,
+  "height": 1988,
+  "ndisp": 640,
+  "vmin": 27.0,
+  "vmax": 600.0,
+  "dyavg": 0.0,
+  "dymax": 0.0,
+  "dataset": "middlebury",
+  "scene": "Jadeplant"
+}

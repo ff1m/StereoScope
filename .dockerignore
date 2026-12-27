@@ -1,0 +1,12 @@
+.venv
+.git
+data
+outputs
+docs
+tests
+*.md
+!README.md
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.DS_Store

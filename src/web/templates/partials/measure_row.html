@@ -1,0 +1,7 @@
+<tr class="object-row measure-row" data-box='{{ m.box|tojson }}'>
+  <td><span class="obj-label">manual ROI</span>{% if m.metric is defined and not m.metric %}<span class="muted mono"> rel</span>{% endif %}</td>
+  <td><span class="badge">roi</span></td>
+  <td class="mono">{% if m.distance_m is not none %}{{ '%.2f'|format(m.distance_m) }}{% if not m.metric %} rel{% endif %}{% else %}&mdash;{% endif %}</td>
+  <td class="mono">{% if m.iqr_m is not none %}{{ '%.2f'|format(m.iqr_m) }}{% else %}&mdash;{% endif %}</td>
+  <td class="mono">{{ '%.0f'|format(m.valid_ratio * 100) }} %</td>
+</tr>

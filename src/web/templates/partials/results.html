@@ -1,0 +1,203 @@
+{% set a = res.artifacts %}
+<div class="results-header">
+  <div>
+    <h2>Analysis result <span class="muted mono">{{ res.job_id[:8] }}</span></h2>
+    <p class="muted">
+      {% if res.sample_id %}sample <strong>{{ res.sample_id }}</strong> &middot; {% endif %}
+      engine <strong>{{ res.options.engine|upper }}</strong> &middot;
+      bundle v{{ res.bundle_version }} &middot;
+      {% if res.metric %}<span class="badge badge-ok">metric depth (metres)</span>
+      {% else %}<span class="badge badge-warn">relative depth (no calibration)</span>{% endif %}
+    </p>
+  </div>
+  <div class="export-row">
+    <a class="btn" href="{{ a.depth_colormap }}" download>Depth PNG</a>
+    <a class="btn" href="{{ a.pointcloud }}" download>Point cloud PLY</a>
+    <a class="btn" href="{{ a.result_json }}" download>Result JSON</a>
+    <a class="btn" href="{{ a.objects_csv }}" download>Objects CSV</a>
+  </div>
+</div>
+
+{% if res.warnings %}
+<ul class="warning-list">
+  {% for w in res.warnings %}<li>{{ w }}</li>{% endfor %}
+</ul>
+{% endif %}
+
+<nav class="tabs" role="tablist">
+  <button type="button" class="tab-btn is-active" data-tab="overview">Overview</button>
+  <button type="button" class="tab-btn" data-tab="disparity">Disparity</button>
+  <button type="button" class="tab-btn" data-tab="depth">Depth</button>
+  <button type="button" class="tab-btn" data-tab="cloud">3D point cloud</button>
+  <button type="button" class="tab-btn" data-tab="objects">Objects &amp; distances ({{ res.objects|length }})</button>
+  <button type="button" class="tab-btn" data-tab="how">How it works</button>
+</nav>
+
+<!-- OVERVIEW -->
+<section class="tab-panel is-active" data-panel="overview">
+  <div class="two-col">
+    <figure class="figure">
+      <img class="zoomable" src="{{ a.rectified_left }}" alt="Rectified left image">
+      <figcaption>Rectified left image (analysis resolution {{ res.calibration.width }}&times;{{ res.calibration.height }})</figcaption>
+    </figure>
+    <figure class="figure">
+      <img class="zoomable" src="{{ a.rectified_right }}" alt="Rectified right image">
+      <figcaption>Rectified right image</figcaption>
+    </figure>
+  </div>
+  <div class="callout {{ 'ok' if res.alignment.ok else 'warn' }}">
+    <strong>Epipolar alignment check:</strong>
+    {% if res.alignment.ok %}rows aligned{% else %}misalignment detected{% endif %}
+    &middot; median dy = {{ '%.2f'|format(res.alignment.dy_median_px) }} px
+    {% if res.alignment.dy_p95_px is not none %}&middot; p95 |dy| = {{ '%.2f'|format(res.alignment.dy_p95_px) }} px{% endif %}
+    &middot; max |dy| = {{ '%.2f'|format(res.alignment.dy_max_px) }} px
+    &middot; tolerance {{ res.alignment.tolerance_px }} px
+  </div>
+  <div class="keyfacts">
+    <div class="fact"><span class="fact-label">Valid disparity</span><span class="fact-value">{{ '%.1f'|format(res.stats.disparity_valid_ratio * 100) }} %</span></div>
+    {% if res.stats.median_m is not none %}
+    <div class="fact"><span class="fact-label">Median depth</span><span class="fact-value">{{ '%.2f'|format(res.stats.median_m) }} m</span></div>
+    <div class="fact"><span class="fact-label">Depth range (valid)</span><span class="fact-value">{{ '%.2f'|format(res.stats.min_m) }} &ndash; {{ '%.2f'|format(res.stats.max_m) }} m</span></div>
+    {% endif %}
+    <div class="fact"><span class="fact-label">Total runtime</span><span class="fact-value">{{ '%.0f'|format(res.timings_ms.total) }} ms</span></div>
+  </div>
+</section>
+
+<!-- DISPARITY -->
+<section class="tab-panel" data-panel="disparity">
+  <div class="slider-wrap">
+    <div class="slider-images">
+      <img src="{{ a.disparity_filtered }}" alt="Filtered disparity">
+      <img id="disp-raw-overlay" src="{{ a.disparity_raw }}" alt="Raw disparity" style="opacity:0">
+    </div>
+    <label class="slider-label">
+      Show raw disparity
+      <input id="disp-slider" type="range" min="0" max="100" value="0">
+    </label>
+    <p class="hint">Turbo colour scale from {{ '%.0f'|format(res.calibration.vmin) if res.calibration.vmin else 0 }} to
+      {{ '%.0f'|format(res.calibration.vmax) if res.calibration.vmax else 0 }} px; dark grey = invalid / no match.
+      Left: filtered map. Slide to compare with the raw SGBM output.</p>
+  </div>
+</section>
+
+<!-- DEPTH -->
+<section class="tab-panel" data-panel="depth">
+  <figure class="figure figure-wide">
+    <img class="zoomable" src="{{ a.depth_colormap }}" alt="Metric depth map">
+    <figcaption>
+      {% if res.metric %}Metric depth{% else %}Relative depth (arbitrary units){% endif %},
+      dark grey = invalid. Colour bar spans the 2nd&ndash;98th percentile of valid depths.
+    </figcaption>
+    {% if res.stats.min_m is not none and res.stats.max_m is not none %}
+    <div class="depth-legend">
+      <div class="legend-bar"></div>
+      <div class="legend-labels">
+        <span>near</span>
+        <span class="muted">{% if res.metric %}median {{ '%.2f'|format(res.stats.median_m) }} m &middot; range {{ '%.2f'|format(res.stats.min_m) }}&ndash;{{ '%.2f'|format(res.stats.max_m) }} m{% endif %}</span>
+        <span>far</span>
+      </div>
+    </div>
+    {% endif %}
+  </figure>
+</section>
+
+<!-- POINT CLOUD -->
+<section class="tab-panel" data-panel="cloud">
+  <div class="viewer-wrap">
+    <canvas id="pc-canvas" width="900" height="560" aria-label="Interactive 3D point cloud"></canvas>
+    <div class="viewer-hint">Drag to rotate &middot; scroll / pinch to zoom &middot; double-click to reset</div>
+  </div>
+  <p class="hint">Subsampled point cloud reconstructed from the metric depth map (X = (x&minus;cx)&middot;Z/f, Y = (y&minus;cy)&middot;Z/f). Full-resolution PLY available above.</p>
+</section>
+
+<!-- OBJECTS -->
+<section class="tab-panel" data-panel="objects">
+  <div class="two-col objects-layout">
+    <div class="roi-wrap">
+      <div class="roi-stage" id="roi-stage" data-job="{{ res.job_id }}"
+           data-objects='{{ res.objects|tojson }}'>
+        <img id="roi-image" class="zoomable" src="{{ a.rectified_left }}" alt="Left image with detection boxes">
+        <div id="roi-overlay" class="roi-overlay"></div>
+      </div>
+      <div class="roi-controls">
+        <button type="button" class="btn" id="roi-toggle">Measure a region</button>
+        <span class="hint" id="roi-hint">Click, then drag a box on the image to measure its distance.</span>
+      </div>
+    </div>
+    <div>
+      <table class="data-table" id="objects-table">
+        <thead>
+          <tr><th>Label</th><th>Source</th><th>Distance (m)</th><th>Spread &plusmn; IQR</th><th>Valid px</th></tr>
+        </thead>
+        <tbody id="objects-body">
+          {% for o in res.objects %}
+          <tr class="object-row" data-box='{{ o.box|tojson }}'>
+            <td><span class="obj-label">{{ o.label }}</span>{% if o.confidence %}<span class="muted mono"> {{ '%.2f'|format(o.confidence) }}</span>{% endif %}</td>
+            <td><span class="badge">{{ o.source }}</span></td>
+            <td class="mono">{% if o.distance_m is not none %}{{ '%.2f'|format(o.distance_m) }}{% if not res.metric %} rel{% endif %}{% else %}&mdash;{% endif %}</td>
+            <td class="mono">{% if o.iqr_m is not none %}{{ '%.2f'|format(o.iqr_m) }}{% else %}&mdash;{% endif %}</td>
+            <td class="mono">{{ '%.0f'|format(o.valid_ratio * 100) }} %</td>
+          </tr>
+          {% endfor %}
+          {% if not res.objects %}
+          <tr class="empty-row"><td colspan="5">No object detected (YOLO knows COCO classes only) &mdash; use <em>Measure a region</em>.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+      {% if not res.metric %}
+      <p class="hint">Values are <strong>relative</strong> distances (no calibration supplied).</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="tab-panel" data-panel="how">
+  <div class="two-col">
+    <div class="panel panel-inner">
+      <h3>Calibration &amp; formula</h3>
+      <table class="data-table kv">
+        <tr><th>Focal length f</th><td class="mono">{{ '%.2f'|format(res.calibration.f_px) }} px</td></tr>
+        <tr><th>Baseline B</th><td class="mono">{{ '%.4f'|format(res.calibration.baseline_m) }} m</td></tr>
+        <tr><th>doffs (cx&#8321;&minus;cx&#8320;)</th><td class="mono">{{ '%.2f'|format(res.calibration.doffs_px) }} px</td></tr>
+        <tr><th>Principal point</th><td class="mono">({{ '%.1f'|format(res.calibration.cx_px) }}, {{ '%.1f'|format(res.calibration.cy_px) }}) px</td></tr>
+        <tr><th>Image size</th><td class="mono">{{ res.calibration.width }} &times; {{ res.calibration.height }}</td></tr>
+        <tr><th>Dataset / scene</th><td class="mono">{{ res.calibration.dataset }} / {{ res.calibration.scene }}</td></tr>
+      </table>
+      <p class="formula">Z = f &middot; B / (d + doffs)</p>
+      <p class="hint">A point at disparity <span class="mono">d</span> px lies at distance <span class="mono">Z</span> metres.
+        Depth error grows with the square of distance: <span class="mono">|&Delta;Z| &asymp; Z&sup2;&middot;&Delta;d / (f&middot;B)</span>
+        &mdash; far objects are much less reliable than near ones.</p>
+      <p class="hint">No trained model is used for depth: the estimate is deterministic stereo
+        geometry. The only pretrained weights are YOLOv8-nano (COCO), frozen, for object proposals.</p>
+    </div>
+    <div class="panel panel-inner">
+      <h3>Runtime breakdown</h3>
+      <div class="timing-bars">
+        {% set total = res.timings_ms.total if res.timings_ms.total > 0 else 1 %}
+        {% for k, v in res.timings_ms.items() if k != 'total' %}
+        <div class="timing-row">
+          <span class="timing-name">{{ k.replace('_', ' ') }}</span>
+          <div class="timing-track"><div class="timing-fill" style="width: {{ (100 * v / total)|round(1) }}%"></div></div>
+          <span class="timing-val mono">{{ '%.0f'|format(v) }} ms</span>
+        </div>
+        {% endfor %}
+        <div class="timing-row total">
+          <span class="timing-name">total</span>
+          <div class="timing-track"></div>
+          <span class="timing-val mono">{{ '%.0f'|format(res.timings_ms.total) }} ms</span>
+        </div>
+      </div>
+      <h3>Pipeline stages</h3>
+      <ol class="steps">
+        <li>Resize to the operating scale &amp; scale calibration</li>
+        <li>Rectify with <span class="mono">stereoRectify</span> + <span class="mono">remap</span></li>
+        <li>Check horizontal alignment (tiled phase correlation)</li>
+        <li>StereoSGBM / StereoBM disparity</li>
+        <li>Speckle filter &amp; optional left-right check</li>
+        <li>Triangulation to metric depth</li>
+        <li>YOLOv8-nano ONNX detections &rarr; median depth per object</li>
+      </ol>
+    </div>
+  </div>
+</section>

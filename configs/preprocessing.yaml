@@ -1,0 +1,23 @@
+# StereoScope — preprocessing configuration
+# Loaded by stereo_core.bundle.PipelineBundle. Every value is echoed in analysis results.
+
+version: "0.1.0"
+
+resolution:
+  # Operating scale per dataset (1.0 = original size). Intrinsics are scaled accordingly.
+  middlebury: 0.5
+  kitti: 1.0
+  default: 0.5
+
+colour:
+  matching_channel: gray   # gray | colour  (channel used for stereo matching)
+
+rectification:
+  enabled: true
+  alignment_tolerance_px: 1.0   # |dy median| above this (or p95 > 1.5x) triggers a warning
+
+limits:
+  max_file_mb: 15
+  max_mpix: 12
+  max_concurrency: 1
+  job_ttl_seconds: 3600

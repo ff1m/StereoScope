@@ -1,0 +1,16 @@
+{
+  "f_px": 1413.0855,
+  "cx_px": 646.1,
+  "cy_px": 482.903,
+  "doffs_px": 61.885,
+  "baseline_m": 0.178089,
+  "width": 1410,
+  "height": 960,
+  "ndisp": 144,
+  "vmin": 17.0,
+  "vmax": 110.0,
+  "dyavg": 0.0,
+  "dymax": 0.0,
+  "dataset": "middlebury",
+  "scene": "Piano"
+}

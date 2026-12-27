@@ -1,0 +1,16 @@
+{
+  "f_px": 3968.297,
+  "cx_px": 1188.925,
+  "cy_px": 979.657,
+  "doffs_px": 77.215,
+  "baseline_m": 0.236922,
+  "width": 2960,
+  "height": 1924,
+  "ndisp": 300,
+  "vmin": 28.0,
+  "vmax": 276.0,
+  "dyavg": 0.0,
+  "dymax": 0.0,
+  "dataset": "middlebury",
+  "scene": "Pipes"
+}

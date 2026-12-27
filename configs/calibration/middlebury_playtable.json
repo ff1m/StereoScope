@@ -1,0 +1,16 @@
+{
+  "f_px": 2329.558,
+  "cx_px": 1141.452,
+  "cy_px": 927.052,
+  "doffs_px": 100.279,
+  "baseline_m": 0.193006,
+  "width": 2724,
+  "height": 1848,
+  "ndisp": 290,
+  "vmin": 27.0,
+  "vmax": 270.0,
+  "dyavg": 0.0,
+  "dymax": 0.0,
+  "dataset": "middlebury",
+  "scene": "Playtable"
+}

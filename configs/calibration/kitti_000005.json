@@ -1,0 +1,16 @@
+{
+  "f_px": 721.5377,
+  "cx_px": 609.5593,
+  "cy_px": 172.854,
+  "doffs_px": 0.0,
+  "baseline_m": 0.5327254279298227,
+  "width": 1242,
+  "height": 375,
+  "ndisp": 128,
+  "vmin": 0.0,
+  "vmax": 0.0,
+  "dyavg": 0.0,
+  "dymax": 0.0,
+  "dataset": "kitti",
+  "scene": "000005"
+}

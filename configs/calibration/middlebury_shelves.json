@@ -1,0 +1,16 @@
+{
+  "f_px": 5400.892,
+  "cx_px": 1268.375,
+  "cy_px": 987.947,
+  "doffs_px": 176.35,
+  "baseline_m": 0.176506,
+  "width": 2952,
+  "height": 2000,
+  "ndisp": 240,
+  "vmin": 50.0,
+  "vmax": 205.0,
+  "dyavg": 0.0,
+  "dymax": 0.0,
+  "dataset": "middlebury",
+  "scene": "Shelves"
+}

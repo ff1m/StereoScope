@@ -1,0 +1,41 @@
+{
+  "engine": "sgbm",
+  "status": "tuned",
+  "version": "0.1.0",
+  "tuned_on": {
+    "split": "middlebury-tuning",
+    "scenes": [
+      "Adirondack",
+      "Jadeplant",
+      "Motorcycle",
+      "Piano",
+      "Pipes"
+    ],
+    "scale": 0.5,
+    "passes": 2,
+    "duration_s": 109.0,
+    "p1p2_multiplier": 0.83,
+    "remove_speckles": false
+  },
+  "tuning_metrics": {
+    "bad1": 33.9579,
+    "bad2": 31.3161,
+    "epe": 18.0434,
+    "rmse": 36.6981,
+    "coverage": 0.8034,
+    "runtime_ms": 335.872
+  },
+  "params": {
+    "minDisparity": 0,
+    "numDisparities": "auto",
+    "blockSize": 7,
+    "P1": 324,
+    "P2": 1296,
+    "uniquenessRatio": 0,
+    "speckleWindowSize": 0,
+    "speckleRange": 2,
+    "disp12MaxDiff": 2,
+    "preFilterCap": 31,
+    "mode": "MODE_HH"
+  }
+}

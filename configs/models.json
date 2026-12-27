@@ -1,0 +1,14 @@
+{
+  "yolo": {
+    "name": "yolov8n",
+    "format": "onnx",
+    "source": "Ultralytics YOLOv8-nano (COCO, pretrained) exported to ONNX opset 12, imgsz 640",
+    "export": "YOLO('yolov8n.pt').export(format='onnx', imgsz=640, opset=12)",
+    "sha256": "c3e5c343d4fb699bbd7d5984ae2fb88ad5727a2da19431ddba6503fac0d5d073",
+    "size_bytes": 12824077,
+    "input_size": 640,
+    "classes": "coco-80",
+    "path": "models/yolov8n.onnx",
+    "license_note": "Ultralytics YOLOv8 weights are AGPL-3.0; academic/research use."
+  }
+}
